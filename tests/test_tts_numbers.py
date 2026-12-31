@@ -35,8 +35,9 @@ def test_spells_numbers(text: str, lang: str, expected: str) -> None:
     assert spell_out_numbers(text, lang) == expected
 
 
-def test_backslash_reads_digits_and_drops_backslash() -> None:
-    assert spell_out_numbers(r'\123', 'es') == 'uno dos tres'
+def test_backslash_keeps_digits_and_drops_backslash() -> None:
+    assert spell_out_numbers(r'\2026', 'es') == '2026'
+    assert spell_out_numbers(r'\2026', 'en') == '2026'
 
 
 @pytest.mark.parametrize(

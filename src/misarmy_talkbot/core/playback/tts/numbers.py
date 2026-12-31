@@ -183,7 +183,7 @@ def spell_out_numbers(
 ) -> str:
     """Replace numbers in ``text`` with their spoken form in ``lang``.
 
-    ``\\123`` is read digit by digit and loses its backslash. URLs, code spans,
+    ``\\123`` is kept as ``123`` (digits untouched, backslash dropped). URLs, code spans,
     Discord markup and digits glued to letters (``mp3``, ``a1``) are left alone.
 
     When ``fits`` is given and rejects the spelled text (provider input limit),
@@ -200,8 +200,7 @@ def _substitute(text: str, lang: str, *, spell: bool) -> str:
 
     def _replace(match: regex.Match[str]) -> str:
         if match.group('raw') is not None:
-            digits = match.group('raw')[1:]
-            return _spell_digits(digits, lang) if spell else digits
+            return match.group('raw')[1:]
         if match.group('skip') is not None or not spell:
             return match.group(0)
         return _spell_token(match.group('num'), lang)
