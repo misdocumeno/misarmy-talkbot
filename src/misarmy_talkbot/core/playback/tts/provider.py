@@ -124,6 +124,12 @@ class TtsProvider(Protocol):
         """Return MP3 bytes for ``text`` using ``voice_id`` (no provider prefix)."""
         ...
 
+    def text_fits(
+        self, text: str, *, voice_id: str, pitch: float, speed: float
+    ) -> bool:
+        """Whether one request for ``text`` is within the provider's input limit."""
+        ...
+
     async def list_voice_ids(self) -> list[str]:
         """Short names without namespace prefix (e.g. ``es-AR-ElenaNeural``)."""
         ...

@@ -32,6 +32,8 @@ GOOGLE_CLOUD_PROSODY = ProsodyLimits(
 )
 
 _SYNTHESIZE_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize'
+# Input text per synthesize request, UTF-8 bytes (Cloud TTS quotas page).
+GOOGLE_CLOUD_MAX_REQUEST_BYTES = 5_000
 _VOICES_URL = 'https://texttospeech.googleapis.com/v1/voices'
 _EOF = object()
 
@@ -147,6 +149,12 @@ class GoogleCloudTtsProvider:
                     yield item
         finally:
             await worker
+
+    def text_fits(
+        self, text: str, *, voice_id: str, pitch: float, speed: float
+    ) -> bool:
+        _ = (voice_id, pitch, speed)
+        return len(text.encode('utf-8')) <= GOOGLE_CLOUD_MAX_REQUEST_BYTES
 
     async def list_voice_ids(self) -> list[str]:
         if self._voices_cache is not None:

@@ -34,6 +34,13 @@ class GoogleTtsProvider:
         lang = _google_lang_from_voice_id(voice_id)
         return await synthesize_google_raw(text, lang=lang)
 
+    def text_fits(
+        self, text: str, *, voice_id: str, pitch: float, speed: float
+    ) -> bool:
+        # gTTS splits long text into several requests internally; no input cap.
+        _ = (text, voice_id, pitch, speed)
+        return True
+
     async def list_voice_ids(self) -> list[str]:
         return sorted(
             f'{code}-{country}'

@@ -25,6 +25,8 @@
     // replace a channel with something else, specified by channel id
     "channels": {"814851487137923093": "general"}
   },
+  // read numbers as words ("2026" -> "dos mil veintiséis"); es and en only for now
+  "numbers": {"enabled": true},
   // presets accessible to all members
   "voicePresets": {
     "reaper": {"voice": "ms/en-US-AndrewMultilingualNeural", "pitch": 0.4, "speed": 0.9},

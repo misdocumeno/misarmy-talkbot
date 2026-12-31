@@ -24,6 +24,10 @@ class ReplacementsSection(BaseModel):
     channels: dict[str, str]
 
 
+class NumbersSection(BaseModel):
+    enabled: bool = True
+
+
 class VoicePreset(BaseModel):
     voice: str
     pitch: float
@@ -33,6 +37,7 @@ class VoicePreset(BaseModel):
 class GuildConfig(BaseModel):
     locale: str
     replacements: ReplacementsSection
+    numbers: NumbersSection = Field(default_factory=NumbersSection)
     voice_presets: dict[str, VoicePreset] = Field(..., alias='voicePresets')
     locale_overrides: dict[str, str] = Field(..., alias='localeOverrides')
 

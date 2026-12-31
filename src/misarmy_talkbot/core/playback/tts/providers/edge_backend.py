@@ -66,6 +66,13 @@ class EdgeTtsProvider:
         ):
             yield chunk
 
+    def text_fits(
+        self, text: str, *, voice_id: str, pitch: float, speed: float
+    ) -> bool:
+        # Edge Read Aloud publishes no per-request text limit.
+        _ = (text, voice_id, pitch, speed)
+        return True
+
     async def list_voice_ids(self) -> list[str]:
         if self._voices_cache is not None:
             return list(self._voices_cache)

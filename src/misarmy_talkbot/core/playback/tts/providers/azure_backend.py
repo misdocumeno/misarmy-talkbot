@@ -27,6 +27,8 @@ if TYPE_CHECKING:
     from misarmy_talkbot.core.playback.tts.settings import AzureSpeechSettings
 
 
+# Speech SDK / real-time TTS: maximum SSML message size (Learn quotas page).
+AZURE_MAX_SSML_BYTES = 64 * 1024
 _OUTPUT_FORMAT = 'audio-24khz-48kbitrate-mono-mp3'
 # Issued tokens are valid ~10 minutes; refresh a bit early.
 _TOKEN_TTL_SECONDS = 9 * 60
@@ -146,6 +148,12 @@ class AzureTtsProvider:
                     yield item
         finally:
             await worker
+
+    def text_fits(
+        self, text: str, *, voice_id: str, pitch: float, speed: float
+    ) -> bool:
+        ssml = _build_ssml(text, voice_id=voice_id, pitch=pitch, speed=speed)
+        return len(ssml.encode('utf-8')) <= AZURE_MAX_SSML_BYTES
 
     async def list_voice_ids(self) -> list[str]:
         if self._voices_cache is not None:

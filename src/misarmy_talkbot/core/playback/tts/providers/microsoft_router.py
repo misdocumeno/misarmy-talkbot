@@ -130,6 +130,13 @@ class MicrosoftTtsRouter:
             ):
                 yield chunk
 
+    def text_fits(
+        self, text: str, *, voice_id: str, pitch: float, speed: float
+    ) -> bool:
+        return self._azure.text_fits(
+            text, voice_id=voice_id, pitch=pitch, speed=speed
+        )
+
     async def list_voice_ids(self) -> list[str]:
         """One Microsoft catalog (Azure ≈ edge-tts); no duplicate listing.
 

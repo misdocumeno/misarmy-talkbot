@@ -3,6 +3,9 @@
 import discord
 import regex
 
+from misarmy_talkbot.core.playback.tts.language import speech_language
+from misarmy_talkbot.core.playback.tts.numbers import spell_out_numbers
+from misarmy_talkbot.core.playback.tts.registry import TtsRegistry
 from misarmy_talkbot.infra.config.config import config, global_config
 from misarmy_talkbot.observability.logger import logger
 from misarmy_talkbot.utils import get_emoji_name
@@ -44,8 +47,9 @@ def apply_edits(message: discord.Message) -> str:
     assert message.guild is not None
     raw = raw_tts_text(message)
     edited = raw.lower()
+    guild_config = config[message.guild]
     global_replace = global_config.replacements
-    guild_replace = config[message.guild].replacements
+    guild_replace = guild_config.replacements
 
     all_edits = 0
 
@@ -99,6 +103,29 @@ def apply_edits(message: discord.Message) -> str:
         logger.debug(f'Applied 0 edits to {raw!r}')
 
     return edited
+
+
+def speakable_text(
+    edited: str,
+    guild: discord.Guild,
+    voice: str,
+    *,
+    pitch: float,
+    speed: float,
+) -> str:
+    """Spell out numbers for ``voice``, within that provider's input limit."""
+    guild_config = config[guild]
+    if not guild_config.numbers.enabled:
+        return edited
+    registry = TtsRegistry.instance()
+    lang = speech_language(edited, voice, guild_config.locale)
+    return spell_out_numbers(
+        edited,
+        lang,
+        fits=lambda spelled: registry.text_fits(
+            voice, spelled, pitch=pitch, speed=speed
+        ),
+    )
 
 
 def replace_regex(text: str, replacements: dict[str, str]) -> tuple[str, int]:

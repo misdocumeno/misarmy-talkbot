@@ -17,6 +17,9 @@ id_*_talkbot_prod*
 .pytest_cache/
 .ruff_cache/
 
+# fastText language ID model (fetched in Docker build; local copy for dev)
+/models/
+
 # Python
 __pycache__/
 *.py[cod]

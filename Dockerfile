@@ -30,6 +30,10 @@ ENV PATH=/home/bot/.venv/bin:$PATH
 COPY --from=builder /app/.venv /home/bot/.venv
 COPY --from=builder /app/src/misarmy_talkbot /home/bot/src/misarmy_talkbot
 
+# fastText language ID for multilingual voices (TTS_LANGID_MODEL default: models/lid.176.ftz).
+ADD --checksum=sha256:8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83 \
+    https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz /home/bot/models/lid.176.ftz
+
 RUN chown -R bot:bot /home/bot
 
 USER bot

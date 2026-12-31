@@ -11,7 +11,7 @@ import time
 from enum import Enum, auto
 from typing import TYPE_CHECKING, cast
 
-from misarmy_talkbot.core.playback.tts.edits import apply_edits
+from misarmy_talkbot.core.playback.tts.edits import apply_edits, speakable_text
 from misarmy_talkbot.core.playback.tts.exceptions import NoTokensError
 from misarmy_talkbot.core.playback.tts.registry import TtsRegistry
 from misarmy_talkbot.core.playback.tts.stream import publish_tts_http
@@ -60,7 +60,8 @@ class AudioMessage:
         self.state = AudioState.PENDING
         self.original = message
         self.timestamp = time.time()
-        self.content = apply_edits(message)
+        self._edited = apply_edits(message)
+        self.content = self._edited
         self.track_url = None
         self.audio_bytes = 0
         self.fallback_notice_msgid: str | None = None
@@ -84,6 +85,15 @@ class AudioMessage:
         self._processing_generation = generation
 
         voice_settings = await get_voice(author)
+        guild = self.original.guild
+        if guild is not None:
+            self.content = speakable_text(
+                self._edited,
+                guild,
+                voice_settings.voice,
+                pitch=voice_settings.pitch,
+                speed=voice_settings.speed,
+            )
         logger.debug('tts_processing %r %s', self.content, voice_settings)
 
         if self.content == '':
@@ -286,7 +296,8 @@ class AudioMessage:
         self.state = AudioState.PENDING
         self.original = message
         self.timestamp = time.time()
-        self.content = apply_edits(message)
+        self._edited = apply_edits(message)
+        self.content = self._edited
 
     async def cleanup(self) -> None:
         """Drop the HTTP session (idempotent) and invalidate in-flight work."""

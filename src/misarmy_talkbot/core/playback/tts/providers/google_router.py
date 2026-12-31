@@ -200,6 +200,15 @@ class GoogleTtsRouter:
                 f'Google Cloud voice not supported here: {voice_id!r}'
             )
 
+    def text_fits(
+        self, text: str, *, voice_id: str, pitch: float, speed: float
+    ) -> bool:
+        if _looks_like_gtts_voice(voice_id):
+            return True
+        return self._cloud.text_fits(
+            text, voice_id=voice_id, pitch=pitch, speed=speed
+        )
+
     async def list_voice_ids(self) -> list[str]:
         """Cloud catalog only (Standard/WaveNet/Neural2/Chirp3; no Studio).
 

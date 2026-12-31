@@ -155,6 +155,15 @@ class TtsRegistry:
         except ValueError as exc:
             raise ProsodyValidationError(str(exc)) from exc
 
+    def text_fits(
+        self, voice: str, text: str, *, pitch: float, speed: float
+    ) -> bool:
+        """Whether ``text`` fits the provider's input limit for ``voice``."""
+        prefix, voice_id = self.parse_voice(voice)
+        return self.get(prefix).text_fits(
+            text, voice_id=voice_id, pitch=pitch, speed=speed
+        )
+
     def backend_name_for(self, prefix: str) -> str:
         provider = self.get(prefix)
         last = getattr(provider, 'last_backend_name', None)
